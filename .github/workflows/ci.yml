@@ -1,0 +1,61 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.os }} / Node ${{ matrix.node }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        node: ["22", "24"]
+        include:
+          - os: windows-latest
+            node: "24"
+          - os: macos-latest
+            node: "24"
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Tests (expression compiler, runtime, engine, compiler, parity checks)
+        run: npm test
+      - name: Package, install and compile an example, the way a user would
+        run: |
+          npm pack --pack-destination "$RUNNER_TEMP"
+          mkdir "$RUNNER_TEMP/try" && cd "$RUNNER_TEMP/try" && npm init -y > /dev/null
+          npm install --no-audit --no-fund "$RUNNER_TEMP"/n8n2code-*.tgz
+          npx n8n2code compile "$GITHUB_WORKSPACE/examples/order-intake/workflow.json" -o order-intake \
+            --recording "$GITHUB_WORKSPACE/examples/order-intake/recording.json"
+          cd order-intake
+          node run.ts "$GITHUB_WORKSPACE/examples/order-intake/input.json"
+          node --test
+
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - name: Type check the source, the tests and the compiled examples (TypeScript is fetched here only)
+        run: |
+          npm install --no-save --no-package-lock --no-audit --no-fund typescript@5.9.3 @types/node@26.6.11
+          npm run typecheck
+      - name: The committed example output is current
+        run: git diff --exit-code -- examples
