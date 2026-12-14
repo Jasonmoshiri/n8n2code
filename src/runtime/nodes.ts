@@ -985,15 +985,19 @@ export function secret(env: Record<string, string | undefined>, name: string): s
   return v;
 }
 
-/** Edit Fields v3.0-3.2, a field of type Object written as JSON text with {{ }} in it. */
-export function objectField(text: string, itemIndex: number, name: string): Json {
+/** Edit Fields v3.0-3.2, a field of type Object written as JSON text with {{ }} in it. As in n8n,
+ *  the text is read only when the field's value isn't empty: an expression giving null or undefined
+ *  goes on as it is (and Edit Fields 3.2 sets null). */
+export function objectField(resolved: unknown, text: () => string, itemIndex: number, name: string): unknown {
+  if (resolved === undefined || resolved === null) return resolved;
   let value: unknown;
   try {
-    value = JSON.parse(text);
+    value = JSON.parse(text());
   } catch {
     throw new Error(`The entry "${name}" inside 'Fields to Set' in item ${itemIndex} contains invalid JSON`);
   }
-  if (!isObject(value)) throw new Error(`The entry "${name}" inside 'Fields to Set' in item ${itemIndex} does not contain a valid JSON object`);
+  // n8n's parseJsonParameter lets JSON null through: typeof null is "object".
+  if (value !== null && !isObject(value)) throw new Error(`The entry "${name}" inside 'Fields to Set' in item ${itemIndex} does not contain a valid JSON object`);
   return value;
 }
 

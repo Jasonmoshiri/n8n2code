@@ -151,3 +151,24 @@ test("the command line compiles, checks and refuses to overwrite other folders",
     rmSync(tmp, { recursive: true, force: true });
   }
 });
+
+test("Edit Fields 3.0-3.2: an Object field whose expression gives null or nothing is set to null", async () => {
+  // n8n's own test: nodes/Set/test/Set.workflow.null_values.json. n8n reads the field as JSON text
+  // only when its value isn't empty.
+  const fields = (version: number) => ({
+    id: "2", name: "Edit", type: "n8n-nodes-base.set", typeVersion: version, position: [200, 0] as [number, number],
+    parameters: { fields: { values: [
+      { name: "a", type: "objectValue", objectValue: "={{ null }}" },
+      { name: "b", type: "objectValue", objectValue: "={{ undefined }}" },
+      { name: "c", type: "objectValue", objectValue: '={ "n": {{ 1 + 1 }} }' },
+    ] }, include: "none", options: {} },
+  });
+  const { dir, remove } = writeFiles(compileWorkflow(workflow([manual, fields(3.2)], wire("Start", "Edit")), { version: "test" }).files);
+  try {
+    const { wf, start } = await load<{ wf: Workflow; start: string }>(dir, "workflow.ts");
+    const r = await wf.run(start, [{ json: {} }]);
+    assert.deepEqual(r.runData.Edit[0].data.main[0].map((it) => it.json), [{ a: null, b: null, c: { n: 2 } }]);
+  } finally {
+    remove();
+  }
+});

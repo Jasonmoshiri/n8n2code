@@ -218,7 +218,7 @@ function setNode(e: NodeEmitter): Emitted {
     const rows = entries.map((a, k) => {
       cx.where = `assignments[${k}]`;
       const value = a.raw
-        ? (cx.helpers.add("raw"), cx.vars.add("$itemIndex"), `n.objectField(${rawTemplate(String(a.value).replace(/^=+/, ""), cx)}, $itemIndex, ${compileValue(a.name, cx)})`)
+        ? (cx.helpers.add("raw"), cx.vars.add("$itemIndex"), `n.objectField(${compileValue(a.value, cx)}, () => ${rawTemplate(String(a.value).replace(/^=+/, ""), cx)}, $itemIndex, ${compileValue(a.name, cx)})`)
         : compileValue(a.value, cx, "  ");
       return `  [${compileValue(a.name, cx)}, ${JSON.stringify(a.type)}, ${value}],`;
     });
