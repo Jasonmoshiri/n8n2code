@@ -172,3 +172,20 @@ test("Edit Fields 3.0-3.2: an Object field whose expression gives null or nothin
     remove();
   }
 });
+
+test("n8n's test-only Test Data node becomes fixed items", async () => {
+  const wf = workflow([
+    manual,
+    { id: "2", name: "Data", type: "n8n-nodes-testing.testData", typeVersion: 1, position: [200, 0], parameters: { data: '[{"id":1},{"id":2}]' } },
+  ], wire("Start", "Data"));
+  const result = compileWorkflow(wf, { version: "test" });
+  assert.equal(result.nodes.find((n) => n.name === "Data")?.status, "translated");
+  const { dir, remove } = writeFiles(result.files);
+  try {
+    const { wf: compiled, start } = await load<{ wf: Workflow; start: string }>(dir, "workflow.ts");
+    const r = await compiled.run(start, [{ json: {} }]);
+    assert.deepEqual(r.runData.Data[0].data.main[0].map((it) => it.json), [{ id: 1 }, { id: 2 }]);
+  } finally {
+    remove();
+  }
+});

@@ -545,6 +545,20 @@ function respondNode(e: NodeEmitter): Emitted {
   return e.done(`n.respondToWebhook(${spec})`, "translated");
 }
 
+/** n8n's test-only Test Data node (packages/core/nodes-testing): it emits the items in its `data`
+ *  parameter. n8n's own node-test workflows feed their nodes with it (bench/fixtures.ts runs them). */
+function testDataNode(e: NodeEmitter): Emitted {
+  const raw = e.get<unknown>("data", "[]");
+  if (typeof raw === "string" && raw.startsWith("=")) return e.stub("Test Data with an expression is not translated");
+  let parsed: unknown;
+  try {
+    parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
+  } catch {
+    return e.stub("Test Data whose data isn't valid JSON");
+  }
+  return e.done(`n.testData(${JSON.stringify(Array.isArray(parsed) ? parsed : [parsed])})`, "translated");
+}
+
 const EMITTERS: Record<string, (e: NodeEmitter) => Emitted> = {
   "n8n-nodes-base.manualTrigger": trigger,
   "n8n-nodes-base.webhook": trigger,
@@ -564,6 +578,7 @@ const EMITTERS: Record<string, (e: NodeEmitter) => Emitted> = {
   "n8n-nodes-base.wait": waitNode,
   "n8n-nodes-base.httpRequest": httpNode,
   "n8n-nodes-base.respondToWebhook": respondNode,
+  "n8n-nodes-testing.testData": testDataNode,
 };
 
 export const TRANSLATED_TYPES = Object.keys(EMITTERS);
