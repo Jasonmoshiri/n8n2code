@@ -1,0 +1,41 @@
+{
+  "name": "n8n2code",
+  "version": "0.1.0",
+  "description": "Compile n8n workflows into readable, standalone TypeScript that follows n8n's own run rules, and prove it with parity tests built from real executions.",
+  "type": "module",
+  "bin": {
+    "n8n2code": "bin/n8n2code.js"
+  },
+  "files": [
+    "bin",
+    "dist",
+    "src"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.ts\"",
+    "typecheck": "node scripts/examples.js && tsc -p . && tsc -p examples/order-intake/compiled && tsc -p examples/weekly-digest/compiled",
+    "examples": "node scripts/examples.js",
+    "bench": "node bench/expressions.ts",
+    "build": "node scripts/build.js",
+    "prepare": "node scripts/build.js"
+  },
+  "keywords": [
+    "n8n",
+    "workflow",
+    "compiler",
+    "typescript",
+    "code-generation",
+    "migration",
+    "automation",
+    "parity-testing"
+  ],
+  "author": "Jason Moshiri",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Jasonmoshiri/n8n2code.git"
+  }
+}
