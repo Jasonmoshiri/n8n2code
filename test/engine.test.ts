@@ -185,3 +185,39 @@ test("stops a workflow that loops forever", async () => {
   wf.wire({ Start: [["Again"]], Again: [["Again"]] });
   await assert.rejects(wf.run("Start", items({}), { maxNodeRuns: 50 }), /Stopped after 50 node runs/);
 });
+
+test("a Code node's result is checked the way n8n checks it", async () => {
+  const run = async (mode: "all" | "each", result: unknown) => {
+    const wf = new Workflow({ name: "code-result" });
+    wf.node("Start", at(0, 0), n.trigger());
+    wf.node("Code", at(200, 0), n.code(mode, () => result));
+    wf.wire({ Start: [["Code"]] });
+    return out(await wf.run("Start", items({ a: 1 })), "Code");
+  };
+  // Run Once for All Items: n8n-core's normalizeItems, then the Code node's own checks.
+  assert.deepEqual(await run("all", [{ a: 1 }, { b: 2 }]), [{ a: 1 }, { b: 2 }]);
+  assert.deepEqual(await run("all", { json: { a: 1 } }), [{ a: 1 }]);
+  assert.deepEqual(await run("all", { a: 1 }), [{ a: 1 }]);
+  assert.deepEqual(await run("all", null), []);
+  await assert.rejects(run("all", undefined), /Code doesn't return items properly/);
+  await assert.rejects(run("all", { json: "test" }), /A 'json' property isn't an object \[item 0\]/);
+  await assert.rejects(run("all", [{ json: {} }, { a: 1 }]), /Unknown top-level item key: a \[item 1\]/);
+  await assert.rejects(run("all", [{ json: {}, a: 1 }]), /Invalid output format \[item 0\]/);
+  // Run Once for Each Item: the task runner takes `json` when there is one; it must be an object.
+  assert.deepEqual(await run("each", { json: { b: 2 } }), [{ b: 2 }]);
+  assert.deepEqual(await run("each", undefined), []);
+  await assert.rejects(run("each", [{ a: 1 }]), /A 'json' property isn't an object \[item 0\]/);
+});
+
+test("with 'continue using error output', a malformed Code result goes to the error output", async () => {
+  // n8n's own test: nodes/Code/test/workflow.do_not_obfuscate_validation_error.json
+  const wf = new Workflow({ name: "code-error-output" });
+  wf.node("Start", at(0, 0), n.trigger());
+  wf.node("Code", at(200, 0, { onError: "continueErrorOutput" }), n.code("all", () => ({ json: "test" })));
+  wf.node("Good", at(400, 0), tag("Good"));
+  wf.node("Bad", at(400, 200), n.noOp());
+  wf.wire({ Start: [["Code"]], Code: [["Good"], ["Bad"]] });
+  const r = await wf.run("Start", items({}));
+  assert.equal(r.runData.Good, undefined);
+  assert.deepEqual(out(r, "Bad"), [{ error: "A 'json' property isn't an object [item 0]" }]);
+});

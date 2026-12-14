@@ -495,24 +495,67 @@ function combineByFields(o: MergeOptions, input1: Item[], input2: Item[]): Item[
 
 export type CodeVars = Vars & { items: Item[]; item: Item };
 
-function normalizeCodeResult(result: unknown, node: string): Item[] {
-  if (result === undefined || result === null) return [];
-  const list = Array.isArray(result) ? result : [result];
-  const hasJson = list.map((x) => isObject(x) && "json" in x && isObject((x as Json).json));
-  if (hasJson.some(Boolean) && !hasJson.every(Boolean)) {
-    throw new NodeError(node, "Code doesn't return items properly: mix of items with and without a 'json' key");
-  }
-  return list.map((x, i) => {
-    if (!isObject(x)) throw new NodeError(node, `Code doesn't return an object [item ${i}]`);
-    if (hasJson[i]) {
-      const it = x as unknown as Item;
-      const out: Item = { json: it.json };
-      if (it.binary) out.binary = it.binary;
-      if (it.pairedItem !== undefined) out.pairedItem = it.pairedItem;
-      return out;
+// What a Code node may return, as n8n checks it: its task runner (packages/@n8n/task-runner,
+// js-task-runner.ts), then the Code node (nodes/Code/result-validation.ts) with n8n-core's normalizeItems.
+
+const ITEM_KEYS = new Set(["json", "binary", "pairedItem", "error", "index"]);
+
+/** The Code node's own test: a Date is not an object here. */
+const codeObject = (v: unknown): v is Json => isObject(v) && !(v instanceof Date);
+
+const codeError = (node: string, message: string, item?: number) =>
+  new NodeError(node, item === undefined ? message : `${message} [item ${item}]`);
+
+/** n8n-core's normalizeItems: a lone object is an item when its `json` is truthy; plain objects go under `json`. */
+function normalizeItems(result: object, node: string): Json[] {
+  const list = (Array.isArray(result) ? result : [(result as Json).json ? result : { json: result }]) as Json[];
+  const has = (key: string) => list.map((x) => typeof x === "object" && x !== null && key in x);
+  if (has("json").every(Boolean)) return list;
+  if (has("json").some(Boolean)) throw new NodeError(node, "Inconsistent item format");
+  if (has("binary").every(Boolean)) return list.map(({ binary, ...json }) => ({ json, binary }));
+  if (has("binary").some(Boolean)) throw new NodeError(node, "Inconsistent item format");
+  return list.map((x) => ({ json: x }));
+}
+
+function validateItem(item: Json, index: number, node: string): Item {
+  if (!codeObject(item.json)) throw codeError(node, "A 'json' property isn't an object", index);
+  if (item.binary !== undefined && !codeObject(item.binary)) throw codeError(node, "A 'binary' property isn't an object", index);
+  const out: Item = { json: item.json };
+  if (item.binary) out.binary = item.binary as Item["binary"];
+  if (item.pairedItem !== undefined) out.pairedItem = item.pairedItem as Item["pairedItem"];
+  return out;
+}
+
+/** "Run Once for All Items": null gives no items; anything else must be an object or a list of them. */
+function allItemsResult(result: unknown, node: string): Item[] {
+  if (result === null) return [];
+  if (typeof result !== "object") throw codeError(node, "Code doesn't return items properly");
+  if (Array.isArray(result)) {
+    if (!result.every(codeObject)) throw codeError(node, "Code doesn't return items properly");
+    // Once one item uses an item key (json, binary...), every key of every item must be one.
+    if (result.some((x) => Object.keys(x).some((k) => ITEM_KEYS.has(k)))) {
+      result.forEach((x, i) => {
+        const keys = Object.keys(x);
+        const unknown = keys.find((k) => !ITEM_KEYS.has(k));
+        if (unknown === undefined) return;
+        throw keys.some((k) => ITEM_KEYS.has(k)) ? codeError(node, "Invalid output format", i) : codeError(node, `Unknown top-level item key: ${unknown}`, i);
+      });
     }
-    return { json: x as Json };
-  });
+  }
+  return normalizeItems(result, node).map((x, i) => validateItem(x, i, node));
+}
+
+/** "Run Once for Each Item": a falsy result gives no item; the item's json must be an object. */
+function eachItemResult(result: unknown, index: number, node: string): Item | null {
+  if (!result) return null;
+  let json: unknown = result;
+  if (codeObject(result)) {
+    if ("json" in result) json = result.json;
+    else if ("binary" in result) json = {};
+  }
+  const item: Json = { json, pairedItem: { item: index } };
+  if (codeObject(result) && result.binary) item.binary = result.binary;
+  return validateItem(item, index, node);
 }
 
 /** A Code node. `mode` is n8n's "Run Once for All Items" ("all") or "Run Once for Each Item" ("each"). */
@@ -527,7 +570,7 @@ export function code(mode: "all" | "each", run: (v: CodeVars) => unknown): NodeF
       if (!items.length) return [[]];
       try {
         const v = withItems(ctx.vars(0), items[0]);
-        return [normalizeCodeResult(await run(v), ctx.node.name)];
+        return [allItemsResult(await run(v), ctx.node.name)];
       } catch (e) {
         if (!continues) throw e;
         return [[{ json: { error: (e as Error).message } }]];
@@ -537,12 +580,8 @@ export function code(mode: "all" | "each", run: (v: CodeVars) => unknown): NodeF
     for (let i = 0; i < items.length; i++) {
       try {
         const v = withItems(ctx.vars(i), items[i]);
-        const r = await run(Object.assign(v, { $json: items[i].json }));
-        if (r === undefined || r === null) continue;
-        if (Array.isArray(r)) throw new NodeError(ctx.node.name, `Code doesn't return a single object [item ${i}]. An array of objects was returned; use "Run Once for All Items" for that.`);
-        const [it] = normalizeCodeResult(r, ctx.node.name);
-        it.pairedItem = { item: i };
-        out.push(it);
+        const it = eachItemResult(await run(Object.assign(v, { $json: items[i].json })), i, ctx.node.name);
+        if (it) out.push(it);
       } catch (e) {
         if (!continues) throw e;
         out.push({ json: { error: (e as Error).message }, pairedItem: { item: i } });
