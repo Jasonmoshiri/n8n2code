@@ -90,6 +90,32 @@ node's output is compared item by item: the JSON, which input item each output i
 errors, how many times each node ran, and the order the nodes ran in. A timestamp may differ by
 up to the node's recorded run time plus two seconds.
 
+## Checked against n8n's own tests
+
+Two benches run n8n's own test files, taken from n8n's repository at a pinned commit, through
+n8n2code. Results from 14 December 2026:
+
+- **Expressions: 189 of 190.** n8n's tests for its expression extensions (string, array, number,
+  date and object). Each case is compiled by n8n2code and run on its runtime. The one miss is
+  `removeMarkdown()`, which isn't translated (see Limits). 11 cases built from JavaScript template
+  strings are test code rather than expressions, and are left out.
+- **Node-test workflows: 18 of 18.** n8n's node tests are workflows whose pinned data holds each
+  node's expected output. As in n8n's own test harness, the pins are taken out, the workflow runs,
+  and every pinned node must run once and give exactly those items. 29 more use a node version or
+  setting n8n2code doesn't translate (If 1, Merge 1 to 2.1, Edit Fields 1 and 2, Switch 1 and 2,
+  Split In Batches 1 and 2, and a few others); the bench lists each with its reason. HTTP Request's
+  test workflows are left out, because their replies are mocked in n8n's test code, not in the files.
+
+With n8n's test-only Test Data node translated, the first run of the workflow bench passed 16 of 18.
+Both misses were real differences from n8n, and both are fixed:
+
+- A Code node that returned `{ json: "test" }` was let through. n8n rejects it ("A 'json' property
+  isn't an object") and, with "continue using error output", sends that error down the error
+  output. The Code node now checks what it returns with n8n's rules: its task runner's, then the
+  node's own.
+- In Edit Fields 3.0 to 3.2, an Object field whose expression gave `null` or nothing stopped the
+  run. n8n reads such a field as JSON text only when its value isn't empty, and sets `null`.
+
 ## n8n's rules, carried over
 
 **Run order.** n8n's v1 execution order: a node's children run before anything else, the one
@@ -126,12 +152,14 @@ run with its name.
 | Switch | 3 and later | |
 | Merge | 3 and later | SQL mode |
 | Code | all | Python |
-| Split Out, Aggregate, Limit, Sort, Remove Duplicates | all | Sort with code, Aggregate's keep-unique, duplicates across runs |
+| Split Out, Aggregate, Limit, Sort, Remove Duplicates | all | Sort with code, Aggregate's keep-unique, duplicates across runs, Remove Duplicates' "remove other fields" |
 | Loop Over Items (Split in Batches) | 3 | |
 | Wait | all | waiting until a set time, for a webhook or for a form |
 | HTTP Request | 4 and later | pagination, multipart and binary bodies, file downloads, proxies |
 | Respond to Webhook | all | binary, redirect and JWT replies, response keys |
 | Webhook, Schedule, Manual and other triggers | all | they supply items; serving HTTP is up to you |
+
+n8n's test-only Test Data node is translated too, so n8n's own test workflows run.
 
 Any other node is written as a stub that fails loudly with its name, and is listed in `REPORT.md`.
 A parity test replays a stub from the recording, so you can port the rest and write those by hand.
@@ -157,15 +185,16 @@ and every port can be checked against a recorded n8n run. None of the tools surv
 ## Development
 
 ```sh
-npm test            # 61 tests: the expression compiler, the runtime, the engine, the compiler, parity
+npm test            # 65 tests: the expression compiler, the runtime, the engine, the compiler, parity
 npm run typecheck   # tsc over the source, the tests and the compiled examples
 npm run examples    # rebuilds examples/*/compiled
 npm run bench       # n8n's own expression-extension tests, run on n8n2code
+npm run bench:workflows  # n8n's own node-test workflows, run on n8n2code
 ```
 
-`npm run bench` needs n8n's test files: `node bench/expressions.ts --fetch` downloads five of them
-(about 65 KB) from n8n's repository at a pinned commit into `bench/.cache`. Nothing from n8n is
-committed here; n8n's source was read to learn its behavior, and every rule above is pinned by a
+The benches need n8n's test files. `node bench/expressions.ts --fetch` downloads five of them (about
+65 KB) and `node bench/fixtures.ts --fetch` downloads 47 workflows (about 340 KB), from n8n's
+repository at a pinned commit into `bench/.cache`. Nothing from n8n is committed here; n8n's source was read to learn its behavior, and every rule above is pinned by a
 test written for this project.
 
 ## How it's built
