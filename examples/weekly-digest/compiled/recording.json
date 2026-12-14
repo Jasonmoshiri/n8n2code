@@ -1,0 +1,511 @@
+{
+  "id": "2207",
+  "finished": true,
+  "mode": "trigger",
+  "status": "success",
+  "startedAt": "2026-03-16T08:00:00.000Z",
+  "stoppedAt": "2026-03-16T08:00:00.734Z",
+  "workflowId": "wWeeklyDigest01",
+  "data": {
+    "startData": {},
+    "resultData": {
+      "runData": {
+        "Every Monday 8:00": [
+          {
+            "startTime": 1773648000000,
+            "executionIndex": 0,
+            "executionTime": 1,
+            "executionStatus": "success",
+            "source": [],
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "timestamp": "2026-03-16T08:00:00.000+00:00",
+                      "Readable date": "March 16th 2026, 8:00:00 am",
+                      "Readable time": "8:00:00 am",
+                      "Day of week": "Monday",
+                      "Year": "2026",
+                      "Month": "March",
+                      "Day of month": "16",
+                      "Hour": "08",
+                      "Minute": "00",
+                      "Second": "00",
+                      "Timezone": "UTC (UTC+00:00)"
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "Fetch closed tickets": [
+          {
+            "startTime": 1773648000040,
+            "executionIndex": 1,
+            "executionTime": 212,
+            "executionStatus": "success",
+            "source": [
+              {
+                "previousNode": "Every Monday 8:00"
+              }
+            ],
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "tickets": [
+                        {
+                          "id": "T-1041",
+                          "subject": "Refund not showing on card",
+                          "closedAt": "2026-03-13T15:20:00Z",
+                          "hoursOpen": 52
+                        },
+                        {
+                          "id": "T-1038",
+                          "subject": "Login code never arrives",
+                          "closedAt": "2026-03-11T09:05:00Z",
+                          "hoursOpen": 71
+                        },
+                        {
+                          "id": "T-1022",
+                          "subject": "Invoice shows old address",
+                          "closedAt": "2026-03-02T11:00:00Z",
+                          "hoursOpen": 96
+                        },
+                        {
+                          "id": "T-1044",
+                          "subject": "Export to CSV times out",
+                          "closedAt": "2026-03-14T18:45:00Z",
+                          "hoursOpen": 30
+                        },
+                        {
+                          "id": "T-1046",
+                          "subject": "Wrong time zone on receipts",
+                          "closedAt": "2026-03-15T10:10:00Z",
+                          "hoursOpen": 8
+                        },
+                        {
+                          "id": "T-1019",
+                          "subject": "App crashes on upload",
+                          "closedAt": "2026-03-05T16:30:00Z",
+                          "hoursOpen": 120
+                        }
+                      ]
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "One row per ticket": [
+          {
+            "startTime": 1773648000080,
+            "executionIndex": 2,
+            "executionTime": 1,
+            "executionStatus": "success",
+            "source": [
+              {
+                "previousNode": "Fetch closed tickets"
+              }
+            ],
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "id": "T-1041",
+                      "subject": "Refund not showing on card",
+                      "closedAt": "2026-03-13T15:20:00Z",
+                      "hoursOpen": 52
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "id": "T-1038",
+                      "subject": "Login code never arrives",
+                      "closedAt": "2026-03-11T09:05:00Z",
+                      "hoursOpen": 71
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "id": "T-1022",
+                      "subject": "Invoice shows old address",
+                      "closedAt": "2026-03-02T11:00:00Z",
+                      "hoursOpen": 96
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "id": "T-1044",
+                      "subject": "Export to CSV times out",
+                      "closedAt": "2026-03-14T18:45:00Z",
+                      "hoursOpen": 30
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "id": "T-1046",
+                      "subject": "Wrong time zone on receipts",
+                      "closedAt": "2026-03-15T10:10:00Z",
+                      "hoursOpen": 8
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "id": "T-1019",
+                      "subject": "App crashes on upload",
+                      "closedAt": "2026-03-05T16:30:00Z",
+                      "hoursOpen": 120
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "Closed this week": [
+          {
+            "startTime": 1773648000120,
+            "executionIndex": 3,
+            "executionTime": 1,
+            "executionStatus": "success",
+            "source": [
+              {
+                "previousNode": "One row per ticket"
+              }
+            ],
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "id": "T-1041",
+                      "subject": "Refund not showing on card",
+                      "closedAt": "2026-03-13T15:20:00Z",
+                      "hoursOpen": 52
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "id": "T-1038",
+                      "subject": "Login code never arrives",
+                      "closedAt": "2026-03-11T09:05:00Z",
+                      "hoursOpen": 71
+                    },
+                    "pairedItem": {
+                      "item": 1
+                    }
+                  },
+                  {
+                    "json": {
+                      "id": "T-1044",
+                      "subject": "Export to CSV times out",
+                      "closedAt": "2026-03-14T18:45:00Z",
+                      "hoursOpen": 30
+                    },
+                    "pairedItem": {
+                      "item": 3
+                    }
+                  },
+                  {
+                    "json": {
+                      "id": "T-1046",
+                      "subject": "Wrong time zone on receipts",
+                      "closedAt": "2026-03-15T10:10:00Z",
+                      "hoursOpen": 8
+                    },
+                    "pairedItem": {
+                      "item": 4
+                    }
+                  }
+                ],
+                [
+                  {
+                    "json": {
+                      "id": "T-1022",
+                      "subject": "Invoice shows old address",
+                      "closedAt": "2026-03-02T11:00:00Z",
+                      "hoursOpen": 96
+                    },
+                    "pairedItem": {
+                      "item": 2
+                    }
+                  },
+                  {
+                    "json": {
+                      "id": "T-1019",
+                      "subject": "App crashes on upload",
+                      "closedAt": "2026-03-05T16:30:00Z",
+                      "hoursOpen": 120
+                    },
+                    "pairedItem": {
+                      "item": 5
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "Slowest first": [
+          {
+            "startTime": 1773648000160,
+            "executionIndex": 4,
+            "executionTime": 1,
+            "executionStatus": "success",
+            "source": [
+              {
+                "previousNode": "Closed this week"
+              }
+            ],
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "id": "T-1038",
+                      "subject": "Login code never arrives",
+                      "closedAt": "2026-03-11T09:05:00Z",
+                      "hoursOpen": 71
+                    },
+                    "pairedItem": {
+                      "item": 1
+                    }
+                  },
+                  {
+                    "json": {
+                      "id": "T-1041",
+                      "subject": "Refund not showing on card",
+                      "closedAt": "2026-03-13T15:20:00Z",
+                      "hoursOpen": 52
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "id": "T-1044",
+                      "subject": "Export to CSV times out",
+                      "closedAt": "2026-03-14T18:45:00Z",
+                      "hoursOpen": 30
+                    },
+                    "pairedItem": {
+                      "item": 2
+                    }
+                  },
+                  {
+                    "json": {
+                      "id": "T-1046",
+                      "subject": "Wrong time zone on receipts",
+                      "closedAt": "2026-03-15T10:10:00Z",
+                      "hoursOpen": 8
+                    },
+                    "pairedItem": {
+                      "item": 3
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "Top 3": [
+          {
+            "startTime": 1773648000200,
+            "executionIndex": 5,
+            "executionTime": 1,
+            "executionStatus": "success",
+            "source": [
+              {
+                "previousNode": "Slowest first"
+              }
+            ],
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "id": "T-1038",
+                      "subject": "Login code never arrives",
+                      "closedAt": "2026-03-11T09:05:00Z",
+                      "hoursOpen": 71
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  },
+                  {
+                    "json": {
+                      "id": "T-1041",
+                      "subject": "Refund not showing on card",
+                      "closedAt": "2026-03-13T15:20:00Z",
+                      "hoursOpen": 52
+                    },
+                    "pairedItem": {
+                      "item": 1
+                    }
+                  },
+                  {
+                    "json": {
+                      "id": "T-1044",
+                      "subject": "Export to CSV times out",
+                      "closedAt": "2026-03-14T18:45:00Z",
+                      "hoursOpen": 30
+                    },
+                    "pairedItem": {
+                      "item": 2
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "Collect": [
+          {
+            "startTime": 1773648000240,
+            "executionIndex": 6,
+            "executionTime": 1,
+            "executionStatus": "success",
+            "source": [
+              {
+                "previousNode": "Top 3"
+              }
+            ],
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "tickets": [
+                        {
+                          "id": "T-1038",
+                          "subject": "Login code never arrives",
+                          "closedAt": "2026-03-11T09:05:00Z",
+                          "hoursOpen": 71
+                        },
+                        {
+                          "id": "T-1041",
+                          "subject": "Refund not showing on card",
+                          "closedAt": "2026-03-13T15:20:00Z",
+                          "hoursOpen": 52
+                        },
+                        {
+                          "id": "T-1044",
+                          "subject": "Export to CSV times out",
+                          "closedAt": "2026-03-14T18:45:00Z",
+                          "hoursOpen": 30
+                        }
+                      ]
+                    },
+                    "pairedItem": [
+                      {
+                        "item": 0
+                      },
+                      {
+                        "item": 1
+                      },
+                      {
+                        "item": 2
+                      }
+                    ]
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "Write message": [
+          {
+            "startTime": 1773648000280,
+            "executionIndex": 7,
+            "executionTime": 1,
+            "executionStatus": "success",
+            "source": [
+              {
+                "previousNode": "Collect"
+              }
+            ],
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "text": "*Slowest tickets closed this week*\n• Login code never arrives (71 h)\n• Refund not showing on card (52 h)\n• Export to CSV times out (30 h)",
+                      "count": 3
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "Post to chat": [
+          {
+            "startTime": 1773648000320,
+            "executionIndex": 8,
+            "executionTime": 180,
+            "executionStatus": "success",
+            "source": [
+              {
+                "previousNode": "Write message"
+              }
+            ],
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "ok": true,
+                      "ts": "1773648001.000100"
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ]
+      },
+      "lastNodeExecuted": "Post to chat"
+    }
+  }
+}

@@ -1,0 +1,15 @@
+[
+  {
+    "headers": { "content-type": "application/json" },
+    "params": {},
+    "query": {},
+    "body": {
+      "id": "ord_7f3a9c",
+      "customer": { "name": "maria delgado", "email": "  Maria.Delgado@Example.com " },
+      "items": [
+        { "sku": "MUG-01", "price": 12.5, "qty": 2 },
+        { "sku": "TEA-12", "price": 8.25, "qty": 1 }
+      ]
+    }
+  }
+]

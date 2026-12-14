@@ -1,0 +1,292 @@
+{
+  "id": "1042",
+  "finished": true,
+  "mode": "webhook",
+  "status": "success",
+  "startedAt": "2026-03-14T09:30:00.000Z",
+  "stoppedAt": "2026-03-14T09:30:00.061Z",
+  "workflowId": "wOrderIntake01",
+  "data": {
+    "startData": {},
+    "resultData": {
+      "runData": {
+        "New order": [
+          {
+            "startTime": 1773480600000,
+            "executionIndex": 0,
+            "executionTime": 2,
+            "executionStatus": "success",
+            "source": [],
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "headers": {
+                        "host": "n8n.example.com",
+                        "content-type": "application/json",
+                        "user-agent": "curl/8.7.1"
+                      },
+                      "params": {},
+                      "query": {},
+                      "body": {
+                        "id": "ord_7f3a9c",
+                        "customer": {
+                          "name": "maria delgado",
+                          "email": "  Maria.Delgado@Example.com "
+                        },
+                        "items": [
+                          {
+                            "sku": "MUG-01",
+                            "price": 12.5,
+                            "qty": 2
+                          },
+                          {
+                            "sku": "TEA-12",
+                            "price": 8.25,
+                            "qty": 1
+                          }
+                        ]
+                      },
+                      "webhookUrl": "https://n8n.example.com/webhook/orders",
+                      "executionMode": "production"
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "Normalize order": [
+          {
+            "startTime": 1773480600005,
+            "executionIndex": 1,
+            "executionTime": 2,
+            "executionStatus": "success",
+            "source": [
+              {
+                "previousNode": "New order"
+              }
+            ],
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "orderId": "ord_7f3a9c",
+                      "customer": "Maria Delgado",
+                      "email": "maria.delgado@example.com",
+                      "lines": [
+                        {
+                          "sku": "MUG-01",
+                          "price": 12.5,
+                          "qty": 2
+                        },
+                        {
+                          "sku": "TEA-12",
+                          "price": 8.25,
+                          "qty": 1
+                        }
+                      ],
+                      "total": 33.25,
+                      "summary": "2 items for Maria Delgado"
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "Big order?": [
+          {
+            "startTime": 1773480600010,
+            "executionIndex": 2,
+            "executionTime": 2,
+            "executionStatus": "success",
+            "source": [
+              {
+                "previousNode": "Normalize order"
+              }
+            ],
+            "data": {
+              "main": [
+                [],
+                [
+                  {
+                    "json": {
+                      "orderId": "ord_7f3a9c",
+                      "customer": "Maria Delgado",
+                      "email": "maria.delgado@example.com",
+                      "lines": [
+                        {
+                          "sku": "MUG-01",
+                          "price": 12.5,
+                          "qty": 2
+                        },
+                        {
+                          "sku": "TEA-12",
+                          "price": 8.25,
+                          "qty": 1
+                        }
+                      ],
+                      "total": 33.25,
+                      "summary": "2 items for Maria Delgado"
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "Add coupon": [
+          {
+            "startTime": 1773480600015,
+            "executionIndex": 3,
+            "executionTime": 14,
+            "executionStatus": "success",
+            "source": [
+              {
+                "previousNode": "Big order?",
+                "previousNodeOutput": 1
+              }
+            ],
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "orderId": "ord_7f3a9c",
+                      "customer": "Maria Delgado",
+                      "email": "maria.delgado@example.com",
+                      "lines": [
+                        {
+                          "sku": "MUG-01",
+                          "price": 12.5,
+                          "qty": 2
+                        },
+                        {
+                          "sku": "TEA-12",
+                          "price": 8.25,
+                          "qty": 1
+                        }
+                      ],
+                      "total": 33.25,
+                      "summary": "2 items for Maria Delgado",
+                      "coupon": "THANKS-3A9C",
+                      "followUp": false
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "Join": [
+          {
+            "startTime": 1773480600020,
+            "executionIndex": 4,
+            "executionTime": 2,
+            "executionStatus": "success",
+            "source": [
+              null,
+              {
+                "previousNode": "Add coupon"
+              }
+            ],
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "orderId": "ord_7f3a9c",
+                      "customer": "Maria Delgado",
+                      "email": "maria.delgado@example.com",
+                      "lines": [
+                        {
+                          "sku": "MUG-01",
+                          "price": 12.5,
+                          "qty": 2
+                        },
+                        {
+                          "sku": "TEA-12",
+                          "price": 8.25,
+                          "qty": 1
+                        }
+                      ],
+                      "total": 33.25,
+                      "summary": "2 items for Maria Delgado",
+                      "coupon": "THANKS-3A9C",
+                      "followUp": false
+                    },
+                    "pairedItem": {
+                      "item": 0,
+                      "input": 1
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "Reply": [
+          {
+            "startTime": 1773480600025,
+            "executionIndex": 5,
+            "executionTime": 2,
+            "executionStatus": "success",
+            "source": [
+              {
+                "previousNode": "Join"
+              }
+            ],
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "orderId": "ord_7f3a9c",
+                      "customer": "Maria Delgado",
+                      "email": "maria.delgado@example.com",
+                      "lines": [
+                        {
+                          "sku": "MUG-01",
+                          "price": 12.5,
+                          "qty": 2
+                        },
+                        {
+                          "sku": "TEA-12",
+                          "price": 8.25,
+                          "qty": 1
+                        }
+                      ],
+                      "total": 33.25,
+                      "summary": "2 items for Maria Delgado",
+                      "coupon": "THANKS-3A9C",
+                      "followUp": false
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ]
+      },
+      "lastNodeExecuted": "Reply"
+    }
+  }
+}

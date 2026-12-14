@@ -1,0 +1,81 @@
+{
+  "name": "Order intake",
+  "nodes": [
+    {
+      "parameters": { "httpMethod": "POST", "path": "orders", "responseMode": "responseNode", "options": {} },
+      "id": "a1", "name": "New order", "type": "n8n-nodes-base.webhook", "typeVersion": 2, "position": [0, 300], "webhookId": "0f0e0d0c-0000-4000-8000-000000000001"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            { "id": "s1", "name": "orderId", "value": "={{ $json.body.id }}", "type": "string" },
+            { "id": "s2", "name": "customer", "value": "={{ $json.body.customer.name.toTitleCase() }}", "type": "string" },
+            { "id": "s3", "name": "email", "value": "={{ $json.body.customer.email.trim().toLowerCase() }}", "type": "string" },
+            { "id": "s4", "name": "lines", "value": "={{ $json.body.items }}", "type": "array" },
+            { "id": "s5", "name": "total", "value": "={{ $json.body.items.map(i => i.price * i.qty).sum().round(2) }}", "type": "number" },
+            { "id": "s6", "name": "summary", "value": "={{ $json.body.items.length }} items for {{ $json.body.customer.name.toTitleCase() }}", "type": "string" }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a2", "name": "Normalize order", "type": "n8n-nodes-base.set", "typeVersion": 3.4, "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "strict", "version": 2 },
+          "conditions": [
+            { "id": "c1", "leftValue": "={{ $json.total }}", "rightValue": 100, "operator": { "type": "number", "operation": "gt" } }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a3", "name": "Big order?", "type": "n8n-nodes-base.if", "typeVersion": 2.2, "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://crm.example.com/api/deals",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ title: 'Order ' + $json.orderId, value: $json.total, contact: $json.email }) }}",
+        "options": {}
+      },
+      "id": "a4", "name": "Create CRM deal", "type": "n8n-nodes-base.httpRequest", "typeVersion": 4.2, "position": [660, 200],
+      "credentials": { "httpHeaderAuth": { "id": "cred1", "name": "CRM API" } }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Small orders get a thank-you code instead of a sales call.\nconst code = 'THANKS-' + $json.orderId.slice(-4).toUpperCase();\nreturn { json: { ...$json, coupon: code, followUp: false } };"
+      },
+      "id": "a5", "name": "Add coupon", "type": "n8n-nodes-base.code", "typeVersion": 2, "position": [660, 400]
+    },
+    {
+      "parameters": {},
+      "id": "a6", "name": "Join", "type": "n8n-nodes-base.merge", "typeVersion": 3, "position": [880, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: true, orderId: $('Normalize order').item.json.orderId, next: $json.coupon ? 'coupon sent' : 'sales will call' } }}",
+        "options": { "responseCode": 201 }
+      },
+      "id": "a7", "name": "Reply", "type": "n8n-nodes-base.respondToWebhook", "typeVersion": 1.1, "position": [1100, 300]
+    }
+  ],
+  "connections": {
+    "New order": { "main": [[{ "node": "Normalize order", "type": "main", "index": 0 }]] },
+    "Normalize order": { "main": [[{ "node": "Big order?", "type": "main", "index": 0 }]] },
+    "Big order?": { "main": [[{ "node": "Create CRM deal", "type": "main", "index": 0 }], [{ "node": "Add coupon", "type": "main", "index": 0 }]] },
+    "Create CRM deal": { "main": [[{ "node": "Join", "type": "main", "index": 0 }]] },
+    "Add coupon": { "main": [[{ "node": "Join", "type": "main", "index": 1 }]] },
+    "Join": { "main": [[{ "node": "Reply", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "pinData": {}
+}

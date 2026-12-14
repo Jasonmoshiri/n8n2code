@@ -1,0 +1,40 @@
+{
+  "tickets": [
+    {
+      "id": "T-1041",
+      "subject": "Refund not showing on card",
+      "closedAt": "2026-03-13T15:20:00Z",
+      "hoursOpen": 52
+    },
+    {
+      "id": "T-1038",
+      "subject": "Login code never arrives",
+      "closedAt": "2026-03-11T09:05:00Z",
+      "hoursOpen": 71
+    },
+    {
+      "id": "T-1022",
+      "subject": "Invoice shows old address",
+      "closedAt": "2026-03-02T11:00:00Z",
+      "hoursOpen": 96
+    },
+    {
+      "id": "T-1044",
+      "subject": "Export to CSV times out",
+      "closedAt": "2026-03-14T18:45:00Z",
+      "hoursOpen": 30
+    },
+    {
+      "id": "T-1046",
+      "subject": "Wrong time zone on receipts",
+      "closedAt": "2026-03-15T10:10:00Z",
+      "hoursOpen": 8
+    },
+    {
+      "id": "T-1019",
+      "subject": "App crashes on upload",
+      "closedAt": "2026-03-05T16:30:00Z",
+      "hoursOpen": 120
+    }
+  ]
+}
